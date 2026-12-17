@@ -20,4 +20,4 @@ All credit for `pstack`, `poteto-mode`, the 22 playbooks, 24 principles, `poteto
 - **Pure Node v24 Windows-safe scripts (`scripts/`):** `watch-pr.mjs`, `log.mjs`, `worktree-audit.mjs` (reads Antigravity transcripts), and `dstack-ctl.mjs`.
 - **Compact skill catalog:** 18 direct-entry skills in `skills/`, with 24 leaf principles under `skills/poteto-mode/principles/` and 21 secondary skills under `skills/poteto-mode/library/`.
 
-See [docs/antigravity-harness.md](docs/antigravity-harness.md) for the complete reference.
+See [docs/user-guide/README.md](docs/user-guide/README.md) for the complete user guide and [docs/antigravity-harness.md](docs/antigravity-harness.md) for the harness reference.

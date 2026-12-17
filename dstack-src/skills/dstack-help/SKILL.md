@@ -38,7 +38,7 @@ A message asking for work (e.g., "use poteto-mode to fix this bug") is not a hel
 - **Native UI & CLI verification**: bundled `control-ui` wired to Antigravity's `browser` subagent and Chrome DevTools MCP, plus cross-platform `control-cli` and `deslop`.
 - **Windows-native Node v24 scripts**: `watch-pr.mjs`, `log.mjs`, `worktree-audit.mjs` (scans Antigravity transcripts), and `dstack-ctl.mjs`.
 
-For prompting recipes and one-line steers, read [references/prompting.md](references/prompting.md) and [references/recipes.md](references/recipes.md). For full harness details, read [antigravity-harness.md](../../docs/antigravity-harness.md).
+For prompting recipes and one-line steers, read [references/prompting.md](references/prompting.md) and [references/recipes.md](references/recipes.md). For the full Antigravity-native `dstack` guide (existing projects, new projects, and complete reference), read [docs/user-guide/README.md](../../docs/user-guide/README.md). For harness mappings, read [antigravity-harness.md](../../docs/antigravity-harness.md).
 
 ## Reply
 

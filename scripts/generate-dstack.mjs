@@ -401,6 +401,19 @@ function buildFilePlan() {
     });
   }
 
+  // 4b. Native dstack user guide (`docs/*.md` -> `docs/user-guide/*.md`)
+  const userGuideDir = join(ROOT, "docs");
+  if (existsSync(userGuideDir)) {
+    for (const full of walkFiles(userGuideDir)) {
+      if (!full.endsWith(".md")) continue;
+      const relInside = toPosix(relative(userGuideDir, full));
+      plan.set(`docs/user-guide/${relInside}`, {
+        srcPath: full,
+        isNativeOverride: true,
+      });
+    }
+  }
+
   // 5. Generated plugin.json (strictly Antigravity-allowed top-level keys)
   const pluginManifest = {
     name: "dstack",
@@ -468,7 +481,7 @@ function buildFilePlan() {
       "- **Pure Node v24 Windows-safe scripts (`scripts/`):** `watch-pr.mjs`, `log.mjs`, `worktree-audit.mjs` (reads Antigravity transcripts), and `dstack-ctl.mjs`.",
       "- **Compact skill catalog:** 18 direct-entry skills in `skills/`, with 24 leaf principles under `skills/poteto-mode/principles/` and 21 secondary skills under `skills/poteto-mode/library/`.",
       "",
-      "See [docs/antigravity-harness.md](docs/antigravity-harness.md) for the complete reference.",
+      "See [docs/user-guide/README.md](docs/user-guide/README.md) for the complete user guide and [docs/antigravity-harness.md](docs/antigravity-harness.md) for the harness reference.",
       "",
     ].join("\n"),
   });

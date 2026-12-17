@@ -18,10 +18,20 @@ An Antigravity-native engineering workflow plugin built by **[@DeitySI](https://
 - **Zero-dependency Node v24 scripts (`scripts/`):** `watch-pr.mjs`, `log.mjs`, `worktree-audit.mjs` (scans Antigravity `transcript.jsonl` logs), and `dstack-ctl.mjs` — no Bun, Bash, or `jq` required on Windows.
 - **Compact skill catalog layout:** 18 direct-entry top-level skills in `skills/`, with all 24 leaf principles under `skills/poteto-mode/principles/` and 21 secondary skills under `skills/poteto-mode/library/` so Antigravity's skill budget stays clean.
 
+## User Guide
+
+Start with [`docs/README.md`](./docs/README.md) for the complete Antigravity-native guide:
+
+- [How `dstack` works](./docs/how-dstack-works.md) — `poteto-mode`, hooks, `run_workflow` engines, subagents, and Antigravity model tiers.
+- [Using `dstack` in an existing project](./docs/existing-project.md) — onboarding, bug fixes, features, refactoring, PR babysitting, and overnight runs with copyable prompts.
+- [Using `dstack` in a new project](./docs/new-project.md) — going from a rough idea to a designed, verified, and shipped v1.
+- [Complete `dstack` reference](./docs/reference.md) — all 18 top-level skills, 21 library skills, 22 playbooks, 24 principles, subagents, hooks, workflows, and scripts with examples.
+
 ## Repository Layout
 
+- [`docs/`](./docs/) — Antigravity-native `dstack` user guide and complete reference (verified by `scripts/verify-guide.mjs`).
 - [`dstack-src/`](./dstack-src/) — Antigravity-native harness adapter, lifecycle hooks, `run_workflow` Python engines, Node v24 scripts, rules, subagents, and companion skills.
-- [`scripts/generate-dstack.mjs`](./scripts/generate-dstack.mjs) — Deterministic generator compiling upstream `cursor-plugins/pstack` + `dstack-src/` into `./dstack/` and `~/.gemini/config/plugins/dstack/`.
+- [`scripts/generate-dstack.mjs`](./scripts/generate-dstack.mjs) — Deterministic generator compiling upstream `cursor-plugins/pstack` + `dstack-src/` + `docs/` into `./dstack/` and `~/.gemini/config/plugins/dstack/`.
 - [`dstack/`](./dstack/) — Generated ready-to-install Antigravity plugin bundle.
 
 ## Install in Antigravity

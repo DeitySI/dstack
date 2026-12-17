@@ -104,7 +104,11 @@ function stripCursorFrontmatterKeys(markdown) {
 
 function injectAfterH1(markdown, block) {
   if (!/^# /m.test(markdown)) return `${block}\n\n${markdown}`;
-  return markdown.replace(/^(# [^\r\n]+)\r?\n+/, `$1\n\n${block}\n\n`);
+  const updated = markdown.replace(/^(# [^\r\n]+)\r?\n+/m, `$1\n\n${block}\n\n`);
+  if (updated === markdown) {
+    throw new Error("injectAfterH1 matched H1 test but failed to replace");
+  }
+  return updated;
 }
 
 function buildWorkflowCallout(workflowName, summary, exampleArgs) {
@@ -114,8 +118,57 @@ function buildWorkflowCallout(workflowName, summary, exampleArgs) {
   ].join("\n");
 }
 
-function patchSpecialMarkdown(destRel, content) {
+function normalizeAntigravityPaths(destRel, content) {
   let out = content;
+  if (!destRel.startsWith("skills/")) return out;
+
+  // Replace Cursor companion plugin references with bundled dstack locations
+  out = out.replaceAll(
+    "(the `deslop` skill from the `cursor-team-kit` plugin (`/deslop`))",
+    "(`/deslop` at `{{DSTACK_ROOT}}/skills/deslop/SKILL.md`)"
+  );
+  out = out.replaceAll(
+    "`/deslop` from `cursor-team-kit`",
+    "`/deslop` (`{{DSTACK_ROOT}}/skills/deslop/SKILL.md`)"
+  );
+  out = out.replaceAll(
+    "from `cursor-team-kit`",
+    "(bundled in `dstack` under `{{DSTACK_ROOT}}/skills/poteto-mode/library/`)"
+  );
+
+  // Replace Cursor skill installation paths with Antigravity customization roots
+  out = out.replaceAll(".cursor/skills/", ".agents/skills/");
+  out = out.replaceAll("~/.cursor/skills/", "~/.gemini/config/skills/");
+  out = out.replaceAll("`.cursor/skills/**`", "`.agents/skills/**`");
+  out = out.replaceAll("`.cursor/rules/**`", "`.agents/rules/**`");
+
+  // Replace Cursor transcript path references with Antigravity transcript paths
+  out = out.replaceAll(
+    "Transcripts live at `~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl`, where `<slug>` is the workspace path with the leading slash dropped and each \"/\" turned into \"-\" (so `/Users/you/proj` becomes `Users-you-proj`). Every line is one chat message.",
+    "In Antigravity, transcripts live at `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (and `transcript_full.jsonl` when `truncated_fields` is present). Inside `run_workflow`, you can also inspect prior steps via `await trajectory(...)`."
+  );
+  out = out.replaceAll(
+    "under the active workspace's `agent-transcripts/` directory (the system prompt names the path. Do not glob across `~/.cursor/projects/*/`, that crosses workspace boundaries and reads private chats from unrelated projects)",
+    "under `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (never read transcripts belonging to unrelated workspaces without being asked)"
+  );
+  out = out.replaceAll(
+    "under the active workspace's `agent-transcripts/` directory (the system prompt names this path). Do not glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects.",
+    "under `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (and `transcript_full.jsonl` for truncated tool outputs). Stay scoped to this run's conversations."
+  );
+  out = out.replaceAll(
+    "under the active workspace's `agent-transcripts/` directory (the system prompt names the path). Don't glob across `~/.cursor/projects/*/`. That reads unrelated private chats.",
+    "at `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (and `transcript_full.jsonl`). Stay scoped to this conversation."
+  );
+  out = out.replaceAll(
+    "The system prompt names the workspace's `agent-transcripts/` directory. Use only that path. Don't glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects.",
+    "Read Antigravity transcripts under `~/.gemini/antigravity/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` filtered to conversations that operated in the active workspace."
+  );
+
+  return out;
+}
+
+function patchSpecialMarkdown(destRel, content) {
+  let out = normalizeAntigravityPaths(destRel, content);
 
   if (destRel === "skills/poteto-mode/SKILL.md") {
     out = out.replace(
@@ -127,7 +180,7 @@ function patchSpecialMarkdown(destRel, content) {
       "- Before commit → `/deslop` (`{{DSTACK_ROOT}}/skills/deslop/SKILL.md`). Before review → **no-comments**."
     );
     out = out.replace(
-      "- Shipping UI / IDE / CLI → `control-ui` or `control-cli` from `cursor-team-kit`.",
+      "- Shipping UI / IDE / CLI → `control-ui` or `control-cli` (bundled in `dstack` under `{{DSTACK_ROOT}}/skills/poteto-mode/library/`).",
       "- Shipping UI / IDE / CLI → `control-ui` (`browser` subagent + Chrome DevTools MCP) or `control-cli` under `{{DSTACK_ROOT}}/skills/poteto-mode/library/`."
     );
     out = out.replace(
@@ -136,6 +189,26 @@ function patchSpecialMarkdown(destRel, content) {
     );
     out = out.replaceAll("/setup-pstack", "/setup-dstack");
     out = out.replaceAll("~/.cursor/rules/pstack-models.mdc", "{{DSTACK_ROOT}}/rules/dstack-models.md");
+    out = out.replace(
+      /\*\*Defaults for every `Task` call\.\*\*[\s\S]*?(?=\nYou own every subagent's work\.)/,
+      [
+        "**Defaults for every `invoke_subagent` / `run_workflow` call (Antigravity `dstack`).** Subagents and workflow runs execute in the background by default (reactive wakeup; never poll), receive file pointers rather than raw inlined dumps, and read their tier from `{{DSTACK_ROOT}}/rules/dstack-models.md` (configured by `/setup-dstack`).",
+        "",
+        "Antigravity's `invoke_subagent` (`Model`) and `run_workflow` (`agent(model=...)`) strictly accept four abstract tier enums (`inherit`, `pro`, `flash`, `flash_lite`) rather than raw Cursor slugs:",
+        "",
+        "- Code, prose, judgment, swarm verification, Arena candidates, and Interrogate adversaries: `inherit` (your active flagship session model, e.g., Gemini 4 Neon XHigh).",
+        "- Bulk transcript mining (`recall`, `automate-me`) and `browser` subagent UI driving: `flash`.",
+        "- Trivial high-fan-out classification: `flash_lite`.",
+        "- Multi-vendor panels: `invoke_subagent` and `run_workflow` run same-vendor tiers with independent context; for true cross-vendor panels (when third-party models are enabled on your plan), use Antigravity's `/swarm` (`swarm(action=\"models\")`).",
+        "",
+        "Use `Workspace=\"branch\"` (or `\"share\"`) whenever parallel workers edit files so actors never collide on the same checkout. Remember ephemeral `run_workflow` branch workspaces are deleted on exit, so workers must commit/push or return diffs in their `finish` JSON payload.",
+        "",
+      ].join("\n")
+    );
+    out = out.replace(
+      "Copy its steps into the todolist tool first.",
+      "Copy its steps verbatim into `update_steps` first."
+    );
     out = injectAfterH1(
       out,
       [
@@ -151,7 +224,7 @@ function patchSpecialMarkdown(destRel, content) {
       out,
       buildWorkflowCallout(
         "arena",
-        "isolated branch candidates with schema-validated diffs/rationales + read-only cross-judge",
+        "isolated branch candidates on flagship `inherit` with schema-validated diffs/rationales + independent-context judge",
         "goal, artifact, task, rubric, grounding_paths, runners, cross_judge_model, workspace_mode, worker_md_path"
       )
     );
@@ -171,7 +244,7 @@ function patchSpecialMarkdown(destRel, content) {
       out,
       buildWorkflowCallout(
         "interrogate",
-        "parallel adversarial reviewers in isolated branches returning only run-proven findings + exact repro commands",
+        "parallel adversarial reviewers in isolated branches on flagship `inherit` returning only run-proven findings + exact repro commands",
         "intent, scope, diff_patch, reviewers, workspace_mode, worker_md_path"
       )
     );
@@ -186,9 +259,9 @@ function patchSpecialMarkdown(destRel, content) {
       "`node \"{{DSTACK_ROOT}}/scripts/watch-pr.mjs\" --queued-stack`"
     );
   } else if (destRel === "skills/poteto-mode/playbooks/worktree-cleanup.md") {
-    out = out.replaceAll(
-      "worktree-audit.sh",
-      "worktree-audit.mjs (run with `node \"{{DSTACK_ROOT}}/scripts/worktree-audit.mjs\"`)"
+    out = out.replace(
+      "`scripts/worktree-audit.sh [-b <pr-base-ref>] [repo-path]`",
+      "`node \"{{DSTACK_ROOT}}/scripts/worktree-audit.mjs\" [-b <pr-base-ref>] [repo-path]`"
     );
   } else if (destRel === "skills/poteto-mode/playbooks/autonomous-run.md") {
     out = out.replace(
@@ -564,16 +637,58 @@ function renderForTarget(targetRoot, rootPlaceholderValue, { plan, upstreamToDes
     }
   }
 
+  // 6. Structural regression assertions (Encode Lessons in Structure)
+  const mustContain = [
+    ["skills/poteto-mode/SKILL.md", "Antigravity (`dstack`) Native Upgrades"],
+    ["skills/arena/SKILL.md", "Antigravity Native Engine (Preferred)"],
+    ["skills/arena/SKILL.md", "workflows/arena.py"],
+    ["skills/swarm/SKILL.md", "Antigravity Native Engine (Preferred)"],
+    ["skills/swarm/SKILL.md", "workflows/swarm.py"],
+    ["skills/interrogate/SKILL.md", "Antigravity Native Engine (Preferred)"],
+    ["skills/interrogate/SKILL.md", "workflows/interrogate.py"],
+    ["skills/poteto-mode/playbooks/worktree-cleanup.md", "scripts/worktree-audit.mjs"],
+  ];
+  for (const [rel, needle] of mustContain) {
+    const txt = rendered.get(rel)?.bytes.toString("utf8") || "";
+    if (!txt.includes(needle)) {
+      errors.push(`regression check failed: ${rel} missing expected text ${JSON.stringify(needle)}`);
+    }
+  }
+
+  const mustNotContainInSkills = [
+    "cursor-team-kit",
+    "pstack-models.mdc",
+    ".cursor/skills/",
+    "scripts/log.sh",
+    "scripts/watch-pr/watch-pr",
+    "scripts/worktree-audit.sh",
+    "poteto-agent defaults to Opus 5.5",
+  ];
+  for (const [destRel, entry] of rendered) {
+    if (!destRel.startsWith("skills/") || !destRel.endsWith(".md")) continue;
+    const txt = entry.bytes.toString("utf8");
+    for (const forbidden of mustNotContainInSkills) {
+      if (txt.includes(forbidden)) {
+        errors.push(`regression check failed: ${destRel} still contains ${JSON.stringify(forbidden)}`);
+      }
+    }
+  }
+
   if (errors.length > 0) {
     for (const e of errors) console.error(`FAIL [${targetRoot}] ${e}`);
     process.exit(1);
   }
 
-  // Preserve user-owned state & node_modules if target already exists
-  const preservedModels =
-    !resetConfig && existsSync(join(targetRoot, "rules", "dstack-models.md"))
-      ? readFileSync(join(targetRoot, "rules", "dstack-models.md"))
-      : null;
+  // Preserve user-owned state & node_modules if target already exists.
+  // Auto-upgrade legacy `# defaults: 3` dstack-models.md to `# defaults: 4` unless user customized it.
+  let preservedModels = null;
+  const existingModelsPath = join(targetRoot, "rules", "dstack-models.md");
+  if (!resetConfig && existsSync(existingModelsPath)) {
+    const existingText = readFileSync(existingModelsPath, "utf8");
+    if (existingText.includes("# defaults: 4")) {
+      preservedModels = Buffer.from(existingText, "utf8");
+    }
+  }
   const preservedStateDir =
     !resetConfig && existsSync(join(targetRoot, ".state"))
       ? join(targetRoot, ".state")

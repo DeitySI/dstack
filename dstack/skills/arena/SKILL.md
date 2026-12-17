@@ -5,6 +5,10 @@ description: "Spawn N parallel candidates at the same task, pick a base, graft t
 
 # Arena
 
+> **Antigravity Native Engine (Preferred):** Run this workflow programmatically via `run_workflow` using `ScriptPath="~/.gemini/config/plugins/dstack/workflows/arena.py"` (isolated branch candidates on flagship `inherit` with schema-validated diffs/rationales + independent-context judge).
+> Expected `Args` keys: `goal, artifact, task, rubric, grounding_paths, runners, cross_judge_model, workspace_mode, worker_md_path` (pass `worker_md_path="~/.gemini/config/plugins/dstack/skills/poteto-mode/worker.md"`). Fall back to manual `invoke_subagent` calls only if `run_workflow` is unavailable.
+
+
 Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
 
 ## Phase A: Frame

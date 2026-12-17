@@ -29,7 +29,7 @@ done_predicate = args["done_predicate"]
 mode = args.get("mode", "slices")
 race_rule = args.get("race_rule", "")
 items = args["items"]
-default_model = args.get("default_model", "pro")
+default_model = args.get("default_model", "inherit")
 worker_md_path = args.get("worker_md_path", "")
 
 WORKER_SCHEMA = {
@@ -148,10 +148,19 @@ if retries_needed:
 for r in final_results:
     log(f"[{r['id']}] {r['status']} (sha={r['sha_verified']}) — {r['summary']}")
 
+race_note = ""
+if mode != "slices" and race_rule == "first-pass":
+    race_note = (
+        "Note: run_workflow parallel() awaits all arms to completion rather than cancelling siblings mid-flight; "
+        "select the first passing arm from `results`."
+    )
+    log(race_note)
+
 report = {
     "goal": goal,
     "mode": mode,
     "race_rule": race_rule,
+    "race_note": race_note,
     "done_predicate": done_predicate,
     "results": final_results,
     "gaps": gaps,

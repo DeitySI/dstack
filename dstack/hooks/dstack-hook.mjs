@@ -217,13 +217,21 @@ function findIrreversibleReason(commandLine) {
   if (/\bgit\s+push\b/i.test(cmd)) {
     const hasLease = /--force-with-lease\b/i.test(cmd);
     const hasForce = /(?:^|\s)(?:-f|--force)(?:\s|$)/i.test(cmd);
+    const hasPlusRefspec = /\s\+[^\s]+/.test(cmd);
+    const hasDelete = /(?:^|\s)(?:-d|--delete)(?:\s|$)|\s:[^\s]+/.test(cmd);
     const targetsProtected =
       /\b(?:main|master|production|prod|release)\b/i.test(cmd);
     if (hasForce && !hasLease) {
       return "git push --force without --force-with-lease";
     }
-    if (hasLease && targetsProtected) {
+    if (hasPlusRefspec && !hasLease) {
+      return "git push with +refspec force-push without --force-with-lease";
+    }
+    if ((hasLease || hasPlusRefspec) && targetsProtected) {
       return "force-push targeting a protected/shared branch (main/master/release)";
+    }
+    if (hasDelete && targetsProtected) {
+      return "deleting a protected/shared remote branch (main/master/release)";
     }
   }
 

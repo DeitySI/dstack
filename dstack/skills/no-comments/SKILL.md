@@ -5,6 +5,9 @@ description: "Spawn Comment Sicko, fix accepted findings, and offer encodings fo
 
 # No comments
 
+> **Antigravity (`dstack`):** Follow [antigravity-harness.md](../../docs/antigravity-harness.md) for native Antigravity tool, subagent, script, and path mappings.
+
+
 Spawn Comment Sicko. Act on accepted findings.
 
 Defer to Comment Sicko's fresh perspective.

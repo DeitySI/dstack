@@ -2,10 +2,21 @@
 // Zero-dependency Node v24 native TypeScript launcher for dstack's watch-pr.
 // Uses Node's built-in `node:util` parseArgs + imports upstream github.ts, policy.ts,
 // render.ts, and types.ts directly (no Bun and no npm/commander install required).
+import { existsSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs as nodeParseArgs } from "node:util";
-import { dirname, join, resolve } from "node:path";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+// Ensure Windows GitHub CLI install folder is visible to upstream github.ts `spawn("gh", ...)`
+// even when Antigravity has not restarted since `winget install GitHub.cli`.
+if (process.platform === "win32") {
+  const ghWinDir = "C:\\Program Files\\GitHub CLI";
+  const currentPath = process.env.PATH || "";
+  if (existsSync(join(ghWinDir, "gh.exe")) && !currentPath.toLowerCase().includes(ghWinDir.toLowerCase())) {
+    process.env.PATH = `${currentPath}${delimiter}${ghWinDir}`;
+  }
+}
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const WATCH_PR_DIR = join(PLUGIN_ROOT, "skills", "poteto-mode", "scripts", "watch-pr");

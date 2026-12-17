@@ -5,6 +5,10 @@ description: "Use for \"interrogate\", \"adversarial review\", \"multi-model rev
 
 # Interrogate
 
+> **Antigravity Native Engine (Preferred):** Run this workflow programmatically via `run_workflow` using `ScriptPath="~/.gemini/config/plugins/dstack/workflows/interrogate.py"` (parallel adversarial reviewers in isolated branches on flagship `inherit` returning only run-proven findings + exact repro commands).
+> Expected `Args` keys: `intent, scope, diff_patch, reviewers, workspace_mode, worker_md_path` (pass `worker_md_path="~/.gemini/config/plugins/dstack/skills/poteto-mode/worker.md"`). Fall back to manual `invoke_subagent` calls only if `run_workflow` is unavailable.
+
+
 Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
 
 ## Frame

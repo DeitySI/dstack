@@ -5,6 +5,12 @@ description: poteto's agent style for concise, detailed responses, deliberate su
 
 # Poteto mode
 
+> **Antigravity (`dstack`) Native Upgrades:**
+> - Harness map: read [antigravity-harness.md](../../docs/antigravity-harness.md) (`update_steps` for playbooks, `ask_question`, `invoke_subagent`, `schedule` for `/loop`).
+> - Mechanical hooks (`hooks.json`): auto-prepends `worker.md` to `invoke_subagent`, gates irreversible force-pushes/deletes with `force_ask`, enforces sticky mode (`dstack-ctl.mjs sticky on|off`), and guards autonomous predicates (`dstack-ctl.mjs autonomous start`).
+> - Parallel engines: use `run_workflow` with `~/.gemini/config/plugins/dstack/workflows/{arena,swarm,interrogate}.py` for isolated `workspace="branch"` fan-out with JSON-schema receipts.
+
+
 Bundled skills live in three locations relative to `~/.gemini/config/plugins/dstack`: top-level `skills/<name>/SKILL.md`, secondary `skills/poteto-mode/library/<name>/SKILL.md`, and leaf principles `skills/poteto-mode/principles/principle-<name>/SKILL.md`. Put this file's absolute path (`~/.gemini/config/plugins/dstack/skills/poteto-mode/SKILL.md`) in every `poteto-agent` prompt.
 
 ## Non-negotiables
@@ -82,15 +88,16 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Use `subagent_type: "poteto-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives `/poteto-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `subagent_type`. Respect it.
 
-**Defaults for every `Task` call.** `run_in_background: true`, agent mode (readonly strips MCP), file pointers not inlined context, and an explicit model per role, Project workers included. `/setup-dstack` writes `~/.gemini/config/plugins/dstack/rules/dstack-models.md`, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model` and spawn `generalPurpose`, because `poteto-agent` defaults to Opus 5.5. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun `/setup-dstack`.
+**Defaults for every `invoke_subagent` / `run_workflow` call (Antigravity `dstack`).** Subagents and workflow runs execute in the background by default (reactive wakeup; never poll), receive file pointers rather than raw inlined dumps, and read their tier from `~/.gemini/config/plugins/dstack/rules/dstack-models.md` (configured by `/setup-dstack`).
 
-- Code, prose, and judgment: `claude-opus-5-5-xhigh-fast`.
-- Trivial mechanical edits: `claude-opus-5-5-high-fast`.
-- Diverse review and design panels: one runner each on `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, and `gemini-4-neon-xhigh`.
+Antigravity's `invoke_subagent` (`Model`) and `run_workflow` (`agent(model=...)`) strictly accept four abstract tier enums (`inherit`, `pro`, `flash`, `flash_lite`) rather than raw Cursor slugs:
 
-**Fable 5.2 is an exception.** It runs outside a panel only when the user named it for this task or two Opus 5.5 xhigh runs of the same brief failed its check. Say which. Difficulty alone never qualifies.
+- Code, prose, judgment, swarm verification, Arena candidates, and Interrogate adversaries: `inherit` (your active flagship session model, e.g., Gemini 4 Neon XHigh).
+- Bulk transcript mining (`recall`, `automate-me`) and `browser` subagent UI driving: `flash`.
+- Trivial high-fan-out classification: `flash_lite`.
+- Multi-vendor panels: `invoke_subagent` and `run_workflow` run same-vendor tiers with independent context; for true cross-vendor panels (when third-party models are enabled on your plan), use Antigravity's `/swarm` (`swarm(action="models")`).
 
-**Match the model to the job.** Start from the role's line or default, keep its family, and set the level the job needs. The `/setup-dstack` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Opus 5.5 always runs its `-fast` slug. Verification always runs on the `swarm workers` model, `claude-opus-5-5-high-fast` by default. A Gemini seat runs at `gemini-4-neon-xhigh` unless its line names another level. If the Task tool rejects a slug, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid slug of the same family, then omit `model`. Say so.
+Use `Workspace="branch"` (or `"share"`) whenever parallel workers edit files so actors never collide on the same checkout. Remember ephemeral `run_workflow` branch workspaces are deleted on exit, so workers must commit/push or return diffs in their `finish` JSON payload.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
 
@@ -102,6 +109,6 @@ Write short declarative sentences with no long dash and no colon as a connector.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todolist tool first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
+Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps verbatim into `update_steps` first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
 
 Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.

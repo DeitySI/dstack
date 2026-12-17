@@ -39,16 +39,16 @@
 
 ## Model Tier Mapping
 
-Antigravity's `invoke_subagent` and `run_workflow` accept `Model` tiers: `"inherit"`, `"pro"`, `"flash"`, and `"flash_lite"`. Read `<DSTACK_ROOT>/rules/dstack-models.md` for active overrides.
+Antigravity's current models are **Gemini 4 Neon** (Low/Medium/High/XHigh), **Gemini 4 Carbon**, **Gemini 4 Hydrogen**, and **Orchestrator**. However, Antigravity's `invoke_subagent` and `run_workflow` tool schemas strictly accept four abstract tier enums: `"inherit"` (your active session flagship model), `"pro"`, `"flash"`, and `"flash_lite"`. Read `<DSTACK_ROOT>/rules/dstack-models.md` for active overrides.
 
-| Upstream Cursor Slug | Antigravity Tier (`invoke_subagent` / `run_workflow`) |
+| Upstream Cursor Slug / Role | Antigravity Tier (`invoke_subagent` / `run_workflow`) |
 | --- | --- |
-| `claude-opus-5-5-xhigh-fast`, `gemini-4-neon-xhigh`, `inherit-parent`, `auto` | `"inherit"` (runs on your flagship session model). |
-| `claude-opus-5-5-high-fast`, `claude-fable-5-2-high`, `*-high*` | `"pro"` (or `"inherit"` when flagship reasoning is needed). |
-| Fast exploration / transcript mining / mechanical checks (`recall`, `automate-me`, `browser`) | `"flash"`. |
+| Flagship code, prose, judgment, Arena candidates, Interrogate adversaries (`claude-opus-5-5-xhigh-fast`, `claude-fable-5-2-high`, `gemini-4-neon-xhigh`, `inherit-parent`, `auto`) | `"inherit"` (runs on your active flagship session model, e.g., Gemini 4 Neon XHigh). |
+| Reduced-budget code/worker tier (`medium`/`small` presets) | `"pro"`. |
+| Bulk transcript mining (`recall`, `automate-me`) & `browser` subagent UI driving | `"flash"`. |
 | Trivial high-fan-out classification | `"flash_lite"`. |
 
-When the user explicitly runs Antigravity's `/swarm`, you may also query `swarm(action="models")` for true multi-model vendor panels. Never call the built-in `swarm` tool unless the user explicitly invoked `/swarm`.
+**Cross-vendor note:** `invoke_subagent` and `run_workflow` run same-vendor Antigravity tiers (independent context, not separate vendors). When you want true multi-vendor panels (e.g., mixing Gemini 4 Neon with third-party models enabled on your plan), invoke Antigravity's `/swarm`, where `swarm(action="models")` accepts specific model names. Never call the built-in `swarm` tool unless the user explicitly invoked `/swarm`.
 
 ## Paths & Transcripts
 

@@ -30,10 +30,10 @@ rubric = args.get("rubric", [
 grounding_paths = args.get("grounding_paths", [])
 runners = args.get("runners") or [
     {"label": "candidate-1", "model": "inherit", "angle": "Minimal, idiomatic solution optimizing for smallest diff and clearest data model."},
-    {"label": "candidate-2", "model": "pro", "angle": "First-principles architecture optimizing for clean boundaries and extensibility."},
-    {"label": "candidate-3", "model": "flash", "angle": "Fast, direct implementation highlighting edge-case traps and pragmatic tradeoffs."},
+    {"label": "candidate-2", "model": "inherit", "angle": "First-principles architecture optimizing for clean boundaries and extensibility."},
+    {"label": "candidate-3", "model": "inherit", "angle": "Adversarial edge-case-first design optimizing for failure modes, invariants, and testability."},
 ]
-cross_judge_model = args.get("cross_judge_model", "pro")
+cross_judge_model = args.get("cross_judge_model", "inherit")
 workspace_mode = args.get("workspace_mode", "branch")
 worker_md_path = args.get("worker_md_path", "")
 
@@ -156,12 +156,13 @@ candidates = await parallel(runners, make_candidate)
 for c in candidates:
     log(f"[{c['label']}] status={c['status']} files={len(c['files_changed'])} — {c['summary']}")
 
-phase("Cross-judge")
+phase("Independent Judge")
 rubric_text = "\n".join(f"{i+1}. {crit}" for i, crit in enumerate(rubric))
 judge_prompt = (
     f"{worker_prefix}"
-    "You are the read-only Arena Cross-Judge. Score every candidate criterion-by-criterion "
-    "(never holistic feel), pick the strongest maintainable base, and name concrete grafts worth porting from losers.\n\n"
+    "You are the read-only Arena Judge (fresh independent context). DO NOT edit, create, or delete any files. "
+    "Score every candidate criterion-by-criterion (never holistic feel), pick the strongest maintainable base, "
+    "and name concrete grafts worth porting from losers.\n\n"
     f"Goal: {goal}\n"
     f"Target artifact: {artifact}\n\n"
     f"Rubric:\n{rubric_text}\n\n"
@@ -171,17 +172,18 @@ judge_prompt = (
 verdict = await agent(
     prompt=judge_prompt,
     schema=JUDGE_SCHEMA,
-    role=f"Arena Cross-Judge ({cross_judge_model})",
-    type_name="research",
+    role=f"Arena Judge ({cross_judge_model})",
+    type_name="self",
     workspace="inherit",
     model=cross_judge_model,
 )
-log(f"Cross-judge recommended base: {verdict['recommended_base']} — {verdict['why_base']}")
+log(f"Independent judge recommended base: {verdict['recommended_base']} — {verdict['why_base']}")
 
 result = {
     "goal": goal,
     "artifact": artifact,
     "rubric": rubric,
+    "judge_mode": "same-vendor-independent-context (use /swarm for multi-vendor panels)",
     "candidates": candidates,
     "cross_judge": verdict,
 }

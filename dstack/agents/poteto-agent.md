@@ -9,7 +9,7 @@ tools:
   - manage_task
   - search_web
 subagent: true
-mainAgent: false
+mainAgent: true
 ---
 
 # Poteto Subagent (dstack / Antigravity)

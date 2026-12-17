@@ -5,6 +5,9 @@ description: "Use for \"how does X work\", code walkthroughs before changing som
 
 # How
 
+> **Antigravity (`dstack`):** Follow [antigravity-harness.md](../../docs/antigravity-harness.md) for native Antigravity tool, subagent, script, and path mappings.
+
+
 Explore the codebase to answer "how does X work?" questions.
 
 If the scope is ambiguous, state your interpretation and explore. The user can redirect.

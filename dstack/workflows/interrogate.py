@@ -26,12 +26,12 @@ reviewers = args.get("reviewers") or [
     },
     {
         "label": "adversary-state-security",
-        "model": "pro",
+        "model": "inherit",
         "focus": "State transitions, concurrency/idempotency bugs, injection/escaping, path/platform issues, and failure recovery.",
     },
     {
         "label": "adversary-integration",
-        "model": "flash",
+        "model": "inherit",
         "focus": "Caller breakage, CLI/API schema mismatches, missing files/links, and real end-to-end execution failures.",
     },
 ]

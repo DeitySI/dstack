@@ -5,6 +5,10 @@ description: "Fan out N parallel workers, drain them, and return one report. Use
 
 # Swarm
 
+> **Antigravity Native Engine (Preferred):** Run this workflow programmatically via `run_workflow` using `ScriptPath="~/.gemini/config/plugins/dstack/workflows/swarm.py"` (parallel slice/race workers with strict PASS/ISSUES/BLOCKED + SHA receipts and automatic single retry on missing receipts).
+> Expected `Args` keys: `goal, done_predicate, mode, race_rule, items, default_model, worker_md_path` (pass `worker_md_path="~/.gemini/config/plugins/dstack/skills/poteto-mode/worker.md"`). Fall back to manual `invoke_subagent` calls only if `run_workflow` is unavailable.
+
+
 ## Start
 
 Open a todolist with one entry per phase before launching anything.

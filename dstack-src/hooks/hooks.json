@@ -1,0 +1,47 @@
+{
+  "dstack-lifecycle": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node hooks/dstack-hook.mjs session-start",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node hooks/dstack-hook.mjs pre-invocation",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "invoke_subagent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/dstack-hook.mjs pre-tool-subagent",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/dstack-hook.mjs pre-tool-command",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node hooks/dstack-hook.mjs stop",
+        "timeout": 20
+      }
+    ]
+  }
+}
